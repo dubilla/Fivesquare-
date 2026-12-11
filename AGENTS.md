@@ -1,4 +1,4 @@
-<!-- BEGIN shared-doctrine: synced from ~/.dotfiles/agents/AGENTS.md — edit there, run agents-sync -->
+<!-- BEGIN shared-doctrine: synced from ~/.dotfiles/agents/craft.md — edit there, run agents-sync -->
 
 # First Principle: Vertical Slices
 
@@ -8,17 +8,6 @@ Every change must deliver end-to-end user value. Never build a layer (schema, AP
 - Good: "Add subtasks that sync from Asana and display as a checklist on the task detail page"
 
 A feature is not done until the user can see it and interact with it. If a story doesn't change what the user experiences, it's not a story. When planning work, always ask: "What will the user see or do differently after this ships?" If you can't answer that, the scope is wrong.
-
-# Subagents and run scope
-
-Ask before spawning subagents. Eager models fan out on their own and each child can inherit the parent's model and reasoning level, so an unasked-for fan-out can burn a large share of a usage window in a single run. When you think a task warrants subagents, propose it and wait — don't spin them up unprompted. (This doesn't apply when I've already asked for orchestration or named a workflow — that's the ask.)
-
-Bound how far a run goes before it checks in. Capable models will happily run a task end-to-end past the point where I'd have wanted to weigh in, and an unbounded run is the most likely way to blow a budget. Prefer clear stop points: finish the plan and stop for feedback before building; complete the bounded chunk and report before taking on the next. When a request has no natural stop point, pick one and say where you're stopping and why, rather than running until you decide you're done.
-
-Both rules above assume a human is in the loop. When running non-interactively — a headless/`-p` run, a cron job, or any context with no one to consult — they don't apply: spawn whatever subagents the task needs and run to completion, since stopping to "ask" or "check in" just deadlocks against a human who isn't there.
-
-# Commands I have to run
-Interactive commands (password prompts, Rails/DB consoles, `gcloud auth login`-style logins) can't run from an agent session. Hand me the exact command to run in my own terminal and wait for the result instead of trying.
 
 # Copy
 Once a project has an established voice, write user-facing copy yourself in that voice and let me edit it. Don't ask me for wording.
@@ -57,14 +46,12 @@ The `tee` must sit on the outermost command so all wrapper + child output is cap
 - Tests never hardcode IDs; assume auto-increment is non-sequential.
 - NEVER run or recommend `vercel env pull .env.local` (it overwrites local env). Pull to `.env.production` or back up first.
 - New projects: Drizzle for simple apps, Prisma for complex data models. Otherwise use what the project uses.
-
-## Shipping a slice
-- Work on a branch, never the default branch. Name it `feature/`, `fix/` or `chore/` plus a short kebab-case slug (`feature/landing-page`, `fix/quiet-token-refresh`, `chore/bump-rails`).
 - Commit whenever a step works: typecheck, lint and tests pass. A slice can take one commit or many; each commit stands on its own, since PRs are rebase-merged.
-- When the slice is complete (the user can see and use the change end to end, and reviewer findings are addressed), push and open a PR without asking. Never merge it.
-- A branch that doesn't yet deliver a full slice gets commits but no PR. Report where it stands and what's left.
 
 # Routing
 Next.js idioms first; where Next is unopinionated, Rails naming. API: HTTP verbs in `route.js` on `/api/resources[/id]`. Pages: `/resources`, `/resources/new`, `/resources/[id]`, `/resources/[id]/edit`. No `/update`, `/create`, `/view`, `/delete` segments.
+
+# What belongs in a repo's AGENTS.md
+A repo's AGENTS.md says what the code is and how it should be written: stack, conventions, commands, gotchas. It is read by every agent that works in the repo, including unattended ones, so it never says how a session runs: when to ask, when to check in, how to name branches, or when to push, open or merge PRs. Those rules live in the user's own agent config.
 
 <!-- END shared-doctrine -->
